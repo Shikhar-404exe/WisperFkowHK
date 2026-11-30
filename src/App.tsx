@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   CheckCircle2,
@@ -89,6 +89,8 @@ export function App() {
   const [draftSummary, setDraftSummary] = useState<DraftSummary | null>(null);
   const [savedToast, setSavedToast] = useState<string | null>(null);
   const [focusTrigger, setFocusTrigger] = useState(0);
+  // Bumped to discard an in-flight analysis after "Start over" or a reset.
+  const analysisRun = useRef(0);
 
   const todaysStats = useMemo(() => {
     const todaysMeals = meals.filter((m) => isSameLocalDay(m.createdAt));
@@ -133,7 +135,13 @@ export function App() {
     setFocusTrigger((n) => n + 1);
   };
 
+  const cancelAnalysis = () => {
+    analysisRun.current += 1;
+    setIsAnalyzing(false);
+  };
+
   const handleResetDemo = () => {
+    cancelAnalysis();
     resetAllDemoData();
     setMeals([]);
     setVoiceMode(null);
@@ -149,6 +157,7 @@ export function App() {
     const text = (overrideAnswer ?? inputValue).trim();
     if (!text) return;
 
+    const run = ++analysisRun.current;
     setIsAnalyzing(true);
     setAnalysisError(null);
     setSavedToast(null);
@@ -160,6 +169,7 @@ export function App() {
           clarificationQuestion: pendingClarification.question,
           clarificationAnswer: text,
         });
+        if (run !== analysisRun.current) return;
 
         if (result.items.length === 0) {
           setAnalysisError(
@@ -178,6 +188,7 @@ export function App() {
         setInputValue('');
       } else {
         const result = await analyzeMeal({ description: text });
+        if (run !== analysisRun.current) return;
 
         if (result.items.length === 0) {
           const unmatchedHint =
@@ -207,9 +218,10 @@ export function App() {
         setInputValue('');
       }
     } catch {
+      if (run !== analysisRun.current) return;
       setAnalysisError('Something went wrong while analyzing your meal. Please try again.');
     } finally {
-      setIsAnalyzing(false);
+      if (run === analysisRun.current) setIsAnalyzing(false);
     }
   };
 
@@ -219,6 +231,7 @@ export function App() {
   };
 
   const handleResetClarification = () => {
+    cancelAnalysis();
     if (pendingClarification) {
       setInputValue(pendingClarification.originalDescription);
     }
@@ -237,7 +250,7 @@ export function App() {
     const newMeal: SavedMeal = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       description: originalDescription,
-      mealName: result.mealName,
+      mealName: result.mealName.trim() || 'Indian Meal',
       items: result.items,
       totals,
       analysisMode: result.analysisMode,

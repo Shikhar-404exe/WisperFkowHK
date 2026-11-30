@@ -1,6 +1,21 @@
 # NutriGhar — What Is Left & What Is Required
 
-This project is currently a **clean frontend-only MVP running in Demo Mode** (all UI, onboarding, voice fallback, nutrition dataset, and local storage are built; all API/AI backend integration has been reset so you can implement it cleanly).
+## Status
+
+**Done:** the server-side AI endpoint (section 2A). See the README to enable it. Tested live with a local Ollama model (`qwen3.5:9b-q4_K_M`).
+
+**Still to do by hand (section 2B):**
+- Flow A with real Wispr Flow dictation (tested with typed text only).
+- Flow B with a real microphone in Chrome/Edge, in English and Hindi, including the browser permission prompt (voice states tested with a simulated recognizer).
+- A test with OpenAI or OpenRouter, if either will be used for the demo.
+
+The sections below are the original brief.
+
+---
+
+## Original Brief
+
+This project started as a **clean frontend-only MVP running in Demo Mode** (all UI, onboarding, voice fallback, nutrition dataset, and local storage are built; all API/AI backend integration has been reset so you can implement it cleanly).
 
 ---
 

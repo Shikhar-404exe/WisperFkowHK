@@ -13,8 +13,19 @@ npm run dev
 
 Open the local URL printed by Vite (typically `http://localhost:5173`).
 
-## Current Mode
+## Analysis Modes
 
-Right now the app runs purely on the frontend in **Demo Mode** using a built-in rule-based Hinglish, Hindi, and English parser (`src/services/mealParser.ts`) and a transparent 12-food Indian household-serving dataset (`src/data/indianFoods.ts`).
+- **Live AI**: the browser posts the description to `/api/analyze-meal`, served by the Vite dev and preview servers (`server/`). The model only identifies foods, quantities and ghee. API keys stay on the server.
+- **Demo Mode**: used automatically when AI is not configured, fails or times out. A local Hinglish, Hindi and English parser (`src/services/mealParser.ts`) does the work.
 
-See [needs.md](./needs.md) for what is left to integrate and test.
+In both modes, calories and macros come only from the 12-food dataset (`src/data/indianFoods.ts`).
+
+### Enable Live AI
+
+Copy `.env.example` to `.env`, fill in one option (OpenAI, OpenRouter or local Ollama), and restart `npm run dev`.
+
+A static build (`dist/` on its own) has no API route, so it runs in Demo Mode.
+
+A local model can be slow on its first request. Analyze one sample meal before a live demo.
+
+See [needs.md](./needs.md) for the remaining manual tests.

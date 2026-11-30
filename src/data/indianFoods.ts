@@ -21,7 +21,7 @@ export const INDIAN_FOODS: Record<FoodId, IndianFoodItem> = {
     fat: 1.2,
     assumption: '1 medium whole-wheat phulka (~35g) without extra ghee',
     supportsGhee: true,
-    aliases: ['roti', 'rotis', 'rotiya', 'rotiyan', 'chapati', 'chapatis', 'chapatti', 'chapathi', 'phulka', 'phulke', 'fulka', 'tandoori roti', 'रोटी', 'रोटियां', 'चपाती'],
+    aliases: ['roti', 'rotis', 'rotiya', 'rotiyan', 'chapati', 'chapatis', 'chapatti', 'chapathi', 'phulka', 'phulke', 'fulka', 'tandoori roti', 'रोटी', 'रोटियां', 'रोटियाँ', 'रोटियों', 'चपाती', 'चपातियां', 'फुल्का', 'फुल्के'],
   },
   rice: {
     id: 'rice',
@@ -175,7 +175,7 @@ export const INDIAN_FOODS: Record<FoodId, IndianFoodItem> = {
     fat: 4.5,
     assumption: '1 medium katori moong dal khichdi (~180g)',
     supportsGhee: true,
-    aliases: ['khichdi', 'khichri', 'khichadi', 'dal khichdi', 'खिचड़ी'],
+    aliases: ['khichdi', 'khichri', 'khichadi', 'dal khichdi', 'खिचड़ी', 'दाल खिचड़ी'],
   },
 };
 
