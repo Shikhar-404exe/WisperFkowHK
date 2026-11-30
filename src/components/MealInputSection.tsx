@@ -66,6 +66,7 @@ export function MealInputSection({
     errorMessage: speechError,
     startListening,
     stopListening,
+    cancelListening,
     resetSpeechState,
   } = useSpeechRecognition({
     language,
@@ -74,6 +75,7 @@ export function MealInputSection({
 
   useEffect(() => {
     onListeningChange?.(speechStatus === 'listening');
+    return () => onListeningChange?.(false);
   }, [speechStatus, onListeningChange]);
 
   // Auto-focus the meal input in Wispr Flow mode when entering meal-logging area or clarification
@@ -85,16 +87,12 @@ export function MealInputSection({
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (speechStatus === 'listening') {
-      stopListening();
-    }
+    cancelListening();
     onSubmit();
   };
 
   const handleQuickAnswer = (answerText: string) => {
-    if (speechStatus === 'listening') {
-      stopListening();
-    }
+    cancelListening();
     onSubmit(answerText);
   };
 
@@ -251,6 +249,7 @@ export function MealInputSection({
                   type="button"
                   className="btn-clear"
                   onClick={() => {
+                    cancelListening();
                     onInputChange('');
                     resetSpeechState();
                   }}

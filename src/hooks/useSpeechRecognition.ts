@@ -87,6 +87,20 @@ export function useSpeechRecognition({ language, onFinalTranscript }: UseSpeechR
     setInterimText('');
   }, []);
 
+  /** Ends the session at once and drops any transcript still on its way. */
+  const cancelListening = useCallback(() => {
+    const instance = recognitionRef.current;
+    if (!instance) return;
+    recognitionRef.current = null;
+    try {
+      instance.abort();
+    } catch {
+      // Ignore abort errors if already ended
+    }
+    setInterimText('');
+    setStatus((prev) => (prev === 'listening' ? 'stopped' : prev));
+  }, []);
+
   const startListening = useCallback(() => {
     if (!SpeechCtor) {
       setStatus('unsupported');
@@ -112,12 +126,17 @@ export function useSpeechRecognition({ language, onFinalTranscript }: UseSpeechR
     recognition.lang = language;
     recognitionRef.current = recognition;
 
+    // Events from a replaced or cancelled session arrive late and must be ignored.
+    const isStale = () => recognitionRef.current !== recognition;
+
     recognition.onstart = () => {
+      if (isStale()) return;
       setStatus('listening');
       setErrorMessage(null);
     };
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
+      if (isStale()) return;
       let interim = '';
       let finalChunk = '';
 
@@ -138,6 +157,7 @@ export function useSpeechRecognition({ language, onFinalTranscript }: UseSpeechR
     };
 
     recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+      if (isStale()) return;
       setInterimText('');
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
         setStatus('permission-denied');
@@ -165,6 +185,7 @@ export function useSpeechRecognition({ language, onFinalTranscript }: UseSpeechR
     };
 
     recognition.onend = () => {
+      if (isStale()) return;
       setInterimText('');
       setStatus((prev) => (prev === 'listening' ? 'stopped' : prev));
     };
@@ -202,6 +223,7 @@ export function useSpeechRecognition({ language, onFinalTranscript }: UseSpeechR
     errorMessage,
     startListening,
     stopListening,
+    cancelListening,
     resetSpeechState,
   };
 }
