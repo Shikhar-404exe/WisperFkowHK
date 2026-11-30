@@ -1,0 +1,13 @@
+node_modules
+dist
+.env
+.env.local
+.impeccable/
+.agent/
+.agents/
+.claude/
+.cursor/
+.gemini/
+.opencode/
+tsconfig.tsbuildinfo
+*.log
